@@ -27,6 +27,7 @@ export async function executeAtlasCommand(ctx: CommandContext) {
       `• \`.roles\` — Self-assign developer tech stack and community roles\n` +
       `• \`.github\` or \`.commits\` — View latest commits across Atlas repositories\n\n` +
       `**Owner & Founder Administration:**\n` +
+      `• \`.telemetry\` or \`.audit\` — Live forensic audit trail, logins, key ops & gateway metrics\n` +
       `• \`.setup\` — Automatically provision private software audit & log channels\n` +
       `• \`.sync\` — Dispatch 3-device cluster synchronization across cloud & local nodes\n\n` +
       `[Portal](https://atlasresearchlabs.online) • [AI Powerbox](https://powerbox.atlasresearchlabs.online) • [GitHub](https://github.com/AtlasResearch-Labs)`;

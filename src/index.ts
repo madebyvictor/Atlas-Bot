@@ -5,6 +5,7 @@ import { executeRolesCommand, handleRoleButton } from "./commands/roles.js";
 import { executeAiCommand } from "./commands/ai.js";
 import { executeGithubCommand } from "./commands/githubCommand.js";
 import { executeStatus, executeKeys, executeRecharge, executeSync } from "./commands/powerbox.js";
+import { executeTelemetryCommand } from "./commands/telemetry.js";
 import { startGitHubWatcher } from "./services/githubWatcher.js";
 import { ensureAuditChannels } from "./services/channelManager.js";
 import { startLogRelayServer } from "./services/logRelayServer.js";
@@ -107,6 +108,11 @@ client.on(Events.MessageCreate, async (message) => {
 
       case "sync":
         await executeSync(ctx);
+        break;
+
+      case "telemetry":
+      case "audit":
+        await executeTelemetryCommand(ctx);
         break;
 
       case "ask":
