@@ -23,10 +23,10 @@ export async function executeGithubCommand(ctx: CommandContext) {
 
     description += `\n[View Full Commit History on GitHub](https://github.com/Eren-Jaeger-DEV/Atlas/commits/main)`;
 
-    const embed = createAtlasEmbed("🐙 Atlas Studio — Recent GitHub Commits", description);
+    const embed = createAtlasEmbed("[GITHUB] Atlas Studio — Recent GitHub Commits", description);
     await ctx.reply({ embeds: [embed] });
   } catch (err: any) {
-    console.error("[ERROR] A!github command failed:", err);
+    console.error("[ERROR] .github command failed:", err);
     await ctx.reply({ content: `Failed to fetch GitHub commits: ${err.message}` });
   }
 }

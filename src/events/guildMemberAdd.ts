@@ -10,15 +10,15 @@ export async function handleGuildMemberAdd(member: GuildMember) {
   if (!channel) return;
 
   const welcomeEmbed = createAtlasEmbed(
-    `👋 Welcome to Atlas Studio, ${member.displayName}!`,
+    `[WELCOME] Welcome to Atlas Studio, ${member.displayName}!`,
     `We are thrilled to have you join our developer community!\n\n` +
     `**Quick Navigation:**\n` +
-    `• 📜 Read server rules in <#${config.channels.rules}>\n` +
-    `• 💡 Learn about our IDE in <#${config.channels.aboutUs}>\n` +
-    `• 💬 Introduce yourself & chat in <#${config.channels.general}>\n` +
-    `• ❓ Need technical support? Ask in <#${config.channels.help}>\n` +
-    `• 🤖 Run bot commands in <#${config.channels.botCommands}>\n\n` +
-    `Type \`A!help\` or \`/atlas info\` anytime to get started!`
+    `• Read server rules in <#${config.channels.rules}>\n` +
+    `• Learn about our IDE in <#${config.channels.aboutUs}>\n` +
+    `• Introduce yourself & chat in <#${config.channels.general}>\n` +
+    `• Need technical support? Ask in <#${config.channels.help}>\n` +
+    `• Run bot commands in <#${config.channels.botCommands}>\n\n` +
+    `Type \`.help\` anytime to view the command directory!`
   );
 
   await channel.send({ content: `Welcome ${member}!`, embeds: [welcomeEmbed] });

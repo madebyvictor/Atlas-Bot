@@ -42,6 +42,22 @@ export class CommandContext {
     }
   }
 
+  public get author(): User {
+    return this.user;
+  }
+
+  public hasRole(roleId: string): boolean {
+    if (!this.member) return false;
+    const roles: any = this.member.roles;
+    if (roles && typeof roles.cache?.has === "function") {
+      return roles.cache.has(roleId);
+    }
+    if (Array.isArray(roles)) {
+      return roles.includes(roleId);
+    }
+    return false;
+  }
+
   public get isSlash(): boolean {
     return !!this.interaction;
   }

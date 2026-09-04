@@ -1,43 +1,46 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { CommandContext } from "../utils/CommandContext.js";
 import { createAtlasEmbed } from "../utils/embedBuilder.js";
+import { config } from "../config.js";
 
 const ROLE_DEFINITIONS = [
-  { id: "role_ts", label: "TypeScript Dev", emoji: "🟦", color: 0x3178c6 },
-  { id: "role_python", label: "Python Dev", emoji: "🟨", color: 0xf7c844 },
-  { id: "role_rust", label: "Rust Dev", emoji: "🟧", color: 0xdea584 },
-  { id: "role_cpp", label: "C++ Dev", emoji: "🟥", color: 0xf34b7d },
-  { id: "role_ai", label: "AI / ML Engineer", emoji: "🟪", color: 0xa855f7 },
-  { id: "role_tester", label: "Atlas Beta Tester", emoji: "⚡", color: 0x38bdf8 }
+  { id: "role_ts", label: "TypeScript Dev", code: "[TS]", color: 0x3178c6 },
+  { id: "role_python", label: "Python Dev", code: "[PY]", color: 0xf7c844 },
+  { id: "role_rust", label: "Rust Dev", code: "[RS]", color: 0xdea584 },
+  { id: "role_cpp", label: "C++ Dev", code: "[CPP]", color: 0xf34b7d },
+  { id: "role_ai", label: "AI / ML Engineer", code: "[AI]", color: 0xa855f7 },
+  { id: "role_tester", label: "Atlas Beta Tester", code: "[TESTER]", color: 0x38bdf8 }
 ];
 
 export async function executeRolesCommand(ctx: CommandContext) {
   if (!ctx.guild) {
-    await ctx.reply({ content: "This command can only be used inside the Atlas Studio server." });
+    await ctx.reply({ content: "This command can only be used inside the Atlas Research Labs server." });
     return;
   }
 
   const embed = createAtlasEmbed(
-    "🎭 Atlas Tech Stack & Community Roles",
-    "Click the buttons below to assign or remove roles from your profile!\n\n" +
-    "• 🟦 **TypeScript Dev**\n" +
-    "• 🟨 **Python Dev**\n" +
-    "• 🟧 **Rust Dev**\n" +
-    "• 🟥 **C++ Dev**\n" +
-    "• 🟪 **AI / ML Engineer**\n" +
-    "• ⚡ **Atlas Beta Tester**"
+    "[ROLES] Tech Stack & Community Role Selector",
+    "Select buttons below to toggle developer roles on your profile:\n\n" +
+    "• `[TS]` **TypeScript Dev**\n" +
+    "• `[PY]` **Python Dev**\n" +
+    "• `[RS]` **Rust Dev**\n" +
+    "• `[CPP]` **C++ Dev**\n" +
+    "• `[AI]` **AI / ML Engineer**\n" +
+    "• `[TESTER]` **Atlas Beta Tester**",
+    config.colors.primary,
+    "Atlas Community • Self-Assignable Roles"
   );
 
   const row1 = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId("role_ts").setLabel("TypeScript").setEmoji("🟦").setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId("role_python").setLabel("Python").setEmoji("🟨").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("role_rust").setLabel("Rust").setEmoji("🟧").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("role_cpp").setLabel("C++").setEmoji("🟥").setStyle(ButtonStyle.Danger)
+    new ButtonBuilder().setCustomId("role_ts").setLabel("[TS] TypeScript").setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId("role_python").setLabel("[PY] Python").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("role_rust").setLabel("[RS] Rust").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("role_cpp").setLabel("[CPP] C++").setStyle(ButtonStyle.Danger)
   );
 
   const row2 = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId("role_ai").setLabel("AI Engineer").setEmoji("🟪").setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId("role_tester").setLabel("Beta Tester").setEmoji("⚡").setStyle(ButtonStyle.Success)
+    new ButtonBuilder().setCustomId("role_ai").setLabel("[AI] AI Engineer").setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId("role_tester").setLabel("[TESTER] Beta Tester").setStyle(ButtonStyle.Success)
   );
 
   await ctx.reply({ embeds: [embed], components: [row1, row2] });
@@ -52,7 +55,6 @@ export async function handleRoleButton(interaction: any) {
   await interaction.deferReply({ ephemeral: true });
 
   try {
-    // Find or create role
     let role = interaction.guild.roles.cache.find((r: any) => r.name === roleDef.label);
     if (!role) {
       role = await interaction.guild.roles.create({
@@ -65,10 +67,10 @@ export async function handleRoleButton(interaction: any) {
     const member = await interaction.guild.members.fetch(interaction.user.id);
     if (member.roles.cache.has(role.id)) {
       await member.roles.remove(role);
-      await interaction.followUp({ content: `Removed **${roleDef.label}** role from your profile.`, ephemeral: true });
+      await interaction.followUp({ content: `Removed **${roleDef.label}** from your profile.`, ephemeral: true });
     } else {
       await member.roles.add(role);
-      await interaction.followUp({ content: `Added **${roleDef.label}** role to your profile!`, ephemeral: true });
+      await interaction.followUp({ content: `Assigned **${roleDef.label}** to your profile.`, ephemeral: true });
     }
   } catch (err: any) {
     console.error("[ERROR] Role toggle failed:", err);

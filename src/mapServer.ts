@@ -41,7 +41,7 @@ client.once("ready", async (c) => {
     });
 
     categories.forEach(cat => {
-      console.log(`\n📁 CATEGORY: ${cat?.name} (ID: ${cat?.id})`);
+      console.log(`\n[CATEGORY] ${cat?.name} (ID: ${cat?.id})`);
       const childChannels = channels.filter(c => c && c.parentId === cat?.id);
       childChannels.forEach(ch => {
         const typeName = ch?.type === ChannelType.GuildText ? "Text" : ch?.type === ChannelType.GuildVoice ? "Voice" : ch?.type === ChannelType.GuildAnnouncement ? "Announcement" : "Other";

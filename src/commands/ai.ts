@@ -1,65 +1,73 @@
 import { CommandContext } from "../utils/CommandContext.js";
 import { createAtlasEmbed } from "../utils/embedBuilder.js";
+import { config } from "../config.js";
 
 export async function executeAiCommand(ctx: CommandContext) {
-  const prompt = ctx.getString("prompt") || ctx.args.join(" ");
+  const prompt = ctx.args.join(" ").trim();
 
   if (!prompt) {
-    await ctx.reply({ content: "Please provide a question or prompt! Example: `A!ask How do I write a plugin for Atlas Studio?`" });
+    await ctx.reply({ 
+      content: "Please provide a question or prompt. Example: `.ask How does ephemeral RAM transit work in AI Powerbox?`" 
+    });
     return;
   }
 
   await ctx.deferReply();
 
   try {
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json"
+    };
 
-    let replyText = "";
-    if (apiKey) {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [
-              {
-                role: "user",
-                parts: [
-                  {
-                    text: `You are Atlas AI, the intelligent assistant for Atlas Studio IDE (a high-performance local-first desktop IDE). Answer the developer's question concisely:\n\nQuestion: ${prompt}`
-                  }
-                ]
-              }
-            ]
-          })
-        }
-      );
-
-      if (response.ok) {
-        const data: any = await response.json();
-        replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response text generated.";
-      } else {
-        replyText = `API error (${response.status}): ${response.statusText}`;
-      }
-    } else {
-      replyText = "💡 **Atlas AI Helper:**\n" +
-        "To enable live Gemini AI answers inside Discord, add `GEMINI_API_KEY=your_key` to `.env` on the bot host!\n\n" +
-        "**Quick FAQ:**\n" +
-        "• Atlas Studio SDK: `@atlas/sdk` provides `AtlasSDK.definePlugin` and `PluginContext`.\n" +
-        "• Monorepo structure: `apps/editor`, `packages/core`, `packages/sdk`, `packages/agents`.\n" +
-        "• Documentation: See <#1531389764522086473> or run `A!docs`.";
+    if (config.powerboxMasterKey) {
+      headers["Authorization"] = `Bearer ${config.powerboxMasterKey}`;
     }
 
-    // Limit Discord embed length
+    const response = await fetch(`${config.powerboxUrl}/chat/completions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: "auto",
+        messages: [
+          {
+            role: "system",
+            content: "You are Atlas AI, the intelligent sovereign assistant for the Atlas Research Labs ecosystem (AI Powerbox, Atlas IDE, Isthmus P2P Mesh, Argus Sentinel). Provide direct, technically precise, and concise answers. Strictly follow the Zero-Emoji Policy and NEVER use emojis."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: 1024
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`AI Gateway error (${response.status}): ${response.statusText}`);
+    }
+
+    const data: any = await response.json();
+    let replyText = data.choices?.[0]?.message?.content || "No completion returned from gateway.";
+    const usedModel = data.model || "auto";
+
+    // Truncate to Discord limit if necessary
     if (replyText.length > 3900) {
       replyText = replyText.substring(0, 3900) + "\n...[Truncated]";
     }
 
-    const embed = createAtlasEmbed(`🤖 Atlas AI Assistant`, `**Prompt:** *${prompt}*\n\n${replyText}`);
+    const embed = createAtlasEmbed(
+      `[AI] Atlas Intelligent Assistant (${usedModel})`,
+      `**Query:** *${prompt}*\n\n${replyText}`,
+      config.colors.primary,
+      "AI Powerbox Gateway • Smart Routed via Ephemeral RAM"
+    );
+
     await ctx.reply({ embeds: [embed] });
   } catch (err: any) {
-    console.error("[ERROR] AI command failed:", err);
-    await ctx.reply({ content: `Failed to generate AI response: ${err.message}` });
+    console.error("[ERROR] .ask command failed:", err);
+    await ctx.reply({ 
+      content: `[ERROR] Failed to query AI Powerbox Gateway: ${err.message}` 
+    });
   }
 }

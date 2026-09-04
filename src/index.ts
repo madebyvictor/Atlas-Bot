@@ -1,10 +1,13 @@
-import { Client, GatewayIntentBits, Events } from "discord.js";
+import { Client, GatewayIntentBits, Events, ActivityType } from "discord.js";
 import { config } from "./config.js";
-import { execute as executeAtlasCommand } from "./commands/atlas.js";
+import { executeAtlasCommand } from "./commands/atlas.js";
 import { executeRolesCommand, handleRoleButton } from "./commands/roles.js";
 import { executeAiCommand } from "./commands/ai.js";
 import { executeGithubCommand } from "./commands/githubCommand.js";
+import { executeStatus, executeKeys, executeRecharge, executeSync } from "./commands/powerbox.js";
 import { startGitHubWatcher } from "./services/githubWatcher.js";
+import { ensureAuditChannels } from "./services/channelManager.js";
+import { startLogRelayServer } from "./services/logRelayServer.js";
 import { CommandContext } from "./utils/CommandContext.js";
 import { handleGuildMemberAdd } from "./events/guildMemberAdd.js";
 
@@ -17,17 +20,31 @@ const client = new Client({
   ]
 });
 
-const PREFIXES = ["A!", "a!"];
-
-client.once(Events.ClientReady, (c) => {
+client.once(Events.ClientReady, async (c) => {
   console.log(`[PASS] Atlas Discord Bot is online and logged in as ${c.user.tag}!`);
-  client.user?.setActivity("Atlas Studio IDE v1.0.0 (A!help)", { type: 0 });
+
+  // Activity status with dot prefix
+  client.user?.setActivity(".help | Atlas Research Labs", { 
+    type: ActivityType.Watching 
+  });
   
   // Start background live GitHub commit and release poller
   startGitHubWatcher(client, 60_000);
+
+  // Start internal HTTP log relay server on port 4050
+  startLogRelayServer(client);
+
+  // Automatically ensure private audit and log channels in all connected guilds
+  for (const guild of client.guilds.cache.values()) {
+    try {
+      await ensureAuditChannels(guild);
+    } catch (err: any) {
+      console.error(`[ERROR] Failed to ensure audit channels for ${guild.name}:`, err.message || err);
+    }
+  }
 });
 
-// Interaction Handler (Slash commands & Buttons)
+// Interaction Handler (Only Button interactions for role self-assignment)
 client.on(Events.InteractionCreate, async (interaction) => {
   if (interaction.isButton()) {
     try {
@@ -38,61 +55,94 @@ client.on(Events.InteractionCreate, async (interaction) => {
     return;
   }
 
-  if (!interaction.isChatInputCommand()) return;
-
-  if (interaction.commandName === "atlas") {
+  // Gracefully notify any clients with cached slash commands
+  if (interaction.isChatInputCommand()) {
     try {
-      const ctx = new CommandContext({ interaction });
-      await executeAtlasCommand(ctx);
-    } catch (error) {
-      console.error(`[ERROR] Slash command /atlas failed:`, error);
-      const replyFn = interaction.replied || interaction.deferred ? interaction.followUp : interaction.reply;
-      await replyFn.call(interaction, {
-        content: "There was an error executing this command!",
+      await interaction.reply({
+        content: "[NOTICE] Slash commands are deprecated. Please use prefix commands with dot (.) instead, e.g. `.help`, `.status`, `.keys`.",
         ephemeral: true
       });
+    } catch {
+      // Ignore
     }
   }
 });
 
-// Prefix Commands Handler (A! and a!)
+// Single Prefix Command Handler: strictly '.' (dot)
 client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot) return;
 
   const content = message.content.trim();
-  const matchedPrefix = PREFIXES.find(p => content.startsWith(p));
-  if (!matchedPrefix) return;
+  // Strictly dot prefix. Ignore ellipses like '...' or '..'
+  if (!content.startsWith(".") || content.startsWith("..")) return;
 
-  const rawWithoutPrefix = content.slice(matchedPrefix.length).trim();
+  const rawWithoutPrefix = content.slice(1).trim();
   if (!rawWithoutPrefix) return;
 
   const parts = rawWithoutPrefix.split(/\s+/);
   const commandName = parts[0].toLowerCase();
   const args = parts.slice(1);
 
+  const ctx = new CommandContext({ message, args });
+
   try {
-    if (commandName === "atlas") {
-      const ctx = new CommandContext({ message, args });
-      await executeAtlasCommand(ctx);
-    } else if (["info", "docs", "doctor", "release", "stats", "setup"].includes(commandName)) {
-      const ctx = new CommandContext({ message, args: [commandName, ...args] });
-      await executeAtlasCommand(ctx);
-    } else if (commandName === "roles") {
-      const ctx = new CommandContext({ message, args });
-      await executeRolesCommand(ctx);
-    } else if (["ask", "ai"].includes(commandName)) {
-      const ctx = new CommandContext({ message, args });
-      await executeAiCommand(ctx);
-    } else if (["github", "commits", "changes"].includes(commandName)) {
-      const ctx = new CommandContext({ message, args });
-      await executeGithubCommand(ctx);
-    } else if (commandName === "help") {
-      const ctx = new CommandContext({ message, args: ["info"] });
-      await executeAtlasCommand(ctx);
+    switch (commandName) {
+      case "help":
+      case "info":
+        await executeAtlasCommand(new CommandContext({ message, args: ["help", ...args] }));
+        break;
+
+      case "status":
+      case "powerbox":
+        await executeStatus(ctx);
+        break;
+
+      case "keys":
+        await executeKeys(ctx);
+        break;
+
+      case "recharge":
+        await executeRecharge(ctx);
+        break;
+
+      case "sync":
+        await executeSync(ctx);
+        break;
+
+      case "ask":
+      case "ai":
+        await executeAiCommand(ctx);
+        break;
+
+      case "ide":
+      case "isthmus":
+      case "argus":
+      case "doctor":
+      case "setup":
+        await executeAtlasCommand(new CommandContext({ message, args: [commandName, ...args] }));
+        break;
+
+      case "roles":
+        await executeRolesCommand(ctx);
+        break;
+
+      case "github":
+      case "commits":
+      case "changes":
+        await executeGithubCommand(ctx);
+        break;
+
+      case "atlas":
+        await executeAtlasCommand(ctx);
+        break;
+
+      default:
+        // Ignore random dotted strings unless recognized
+        break;
     }
-  } catch (error) {
-    console.error(`[ERROR] Prefix command ${matchedPrefix}${commandName} failed:`, error);
-    await message.reply("There was an error executing this command!");
+  } catch (error: any) {
+    console.error(`[ERROR] Prefix command .${commandName} failed:`, error);
+    await message.reply("[ERROR] There was an error executing this command!").catch(() => {});
   }
 });
 
