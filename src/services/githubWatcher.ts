@@ -56,7 +56,7 @@ async function checkGitHubUpdates(client: Client) {
 }
 
 async function checkCommits(client: Client) {
-  const repo = "Eren-Jaeger-DEV/Atlas";
+  const repo = "madebyvictor/Atlas";
   const url = `https://api.github.com/repos/${repo}/commits?per_page=5`;
 
   const headers: Record<string, string> = {
@@ -121,7 +121,7 @@ async function checkCommits(client: Client) {
 }
 
 async function checkReleases(client: Client) {
-  const repo = "Eren-Jaeger-DEV/Atlas";
+  const repo = "madebyvictor/Atlas";
   const url = `https://api.github.com/repos/${repo}/releases?per_page=1`;
 
   const headers: Record<string, string> = {
@@ -189,7 +189,7 @@ async function checkReleases(client: Client) {
 }
 
 export async function fetchRecentCommits(limit = 5): Promise<GitHubCommit[]> {
-  const repo = "Eren-Jaeger-DEV/Atlas";
+  const repo = "madebyvictor/Atlas";
   const url = `https://api.github.com/repos/${repo}/commits?per_page=${limit}`;
 
   const headers: Record<string, string> = {

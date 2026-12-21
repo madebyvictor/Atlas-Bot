@@ -22,4 +22,4 @@ The Bot operates strictly on a **privacy-first, zero-storage** architecture:
 
 ### 3. Contact
 For questions regarding the community server or bot privacy:
-- **Atlas Studio Repository:** [https://github.com/Eren-Jaeger-DEV/Atlas](https://github.com/Eren-Jaeger-DEV/Atlas)
+- **Atlas Studio Repository:** [https://github.com/madebyvictor/Atlas](https://github.com/madebyvictor/Atlas)

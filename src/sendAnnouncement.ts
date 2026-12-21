@@ -25,17 +25,17 @@ client.once("ready", async () => {
     process.exit(1);
   }
 
-  const releaseUrl = "https://github.com/Eren-Jaeger-DEV/Atlas/releases/tag/v0.1.0";
+  const releaseUrl = "https://github.com/madebyvictor/Atlas/releases/tag/v0.1.0";
 
   const embed = new EmbedBuilder()
     .setTitle("[RELEASE] Atlas Studio v0.1.0 Official Desktop Release")
     .setDescription(
       "**Atlas Studio is officially released for Windows, Linux, and macOS!**\n\n" +
       "**[DIRECT DOWNLOAD LINKS]**\n" +
-      "• **Windows 10/11 (.exe)**: [Download Installer (172 MB)](https://github.com/Eren-Jaeger-DEV/Atlas/releases/download/v0.1.0/atlas-studio_0.1.0_x64.exe)\n" +
-      "• **Linux (.deb)**: [Download Package (164 MB)](https://github.com/Eren-Jaeger-DEV/Atlas/releases/download/v0.1.0/atlas-studio_0.1.0_amd64.deb)\n" +
-      "• **Linux (.AppImage)**: [Download Universal (221 MB)](https://github.com/Eren-Jaeger-DEV/Atlas/releases/download/v0.1.0/atlas-studio_0.1.0_x86_64.AppImage)\n" +
-      "• **macOS (.dmg)**: [Download Apple Package (212 MB)](https://github.com/Eren-Jaeger-DEV/Atlas/releases/download/v0.1.0/atlas-studio_0.1.0_arm64.dmg)\n" +
+      "• **Windows 10/11 (.exe)**: [Download Installer (172 MB)](https://github.com/madebyvictor/Atlas/releases/download/v0.1.0/atlas-studio_0.1.0_x64.exe)\n" +
+      "• **Linux (.deb)**: [Download Package (164 MB)](https://github.com/madebyvictor/Atlas/releases/download/v0.1.0/atlas-studio_0.1.0_amd64.deb)\n" +
+      "• **Linux (.AppImage)**: [Download Universal (221 MB)](https://github.com/madebyvictor/Atlas/releases/download/v0.1.0/atlas-studio_0.1.0_x86_64.AppImage)\n" +
+      "• **macOS (.dmg)**: [Download Apple Package (212 MB)](https://github.com/madebyvictor/Atlas/releases/download/v0.1.0/atlas-studio_0.1.0_arm64.dmg)\n" +
       "• **GitHub Release Page**: [View All Assets] (" + releaseUrl + ")\n\n" +
       "**[CORE FEATURES & HIGHLIGHTS]**\n" +
       "• **Lightning Fast IDE Core**: Independent zero-AI editor core with instant dark splash boot (<10ms paint).\n" +
@@ -53,7 +53,7 @@ client.once("ready", async () => {
     .setTimestamp()
     .setFooter({
       text: "Atlas Studio • The Developer-First Independent IDE",
-      iconURL: "https://raw.githubusercontent.com/Eren-Jaeger-DEV/Atlas/main/apps/editor/src/assets/logo.png"
+      iconURL: "https://raw.githubusercontent.com/madebyvictor/Atlas/main/apps/editor/src/assets/logo.png"
     });
 
   await channel.send({

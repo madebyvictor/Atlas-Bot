@@ -36,4 +36,4 @@ The Bot is maintained and hosted on official infrastructure. The core team reser
 
 ### 5. Contact
 For questions or feedback regarding the server or bot:
-- **Atlas Studio Repository:** [https://github.com/Eren-Jaeger-DEV/Atlas](https://github.com/Eren-Jaeger-DEV/Atlas)
+- **Atlas Studio Repository:** [https://github.com/madebyvictor/Atlas](https://github.com/madebyvictor/Atlas)

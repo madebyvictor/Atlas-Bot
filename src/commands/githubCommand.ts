@@ -12,7 +12,7 @@ export async function executeGithubCommand(ctx: CommandContext) {
       return;
     }
 
-    let description = "**Latest Commits on `Eren-Jaeger-DEV/Atlas` (main branch):**\n\n";
+    let description = "**Latest Commits on `madebyvictor/Atlas` (main branch):**\n\n";
 
     for (const item of commits) {
       const shortSha = item.sha.substring(0, 7);
@@ -21,7 +21,7 @@ export async function executeGithubCommand(ctx: CommandContext) {
       description += `• [\`${shortSha}\`](${item.html_url}) **${msg}** — *${author}*\n`;
     }
 
-    description += `\n[View Full Commit History on GitHub](https://github.com/Eren-Jaeger-DEV/Atlas/commits/main)`;
+    description += `\n[View Full Commit History on GitHub](https://github.com/madebyvictor/Atlas/commits/main)`;
 
     const embed = createAtlasEmbed("[GITHUB] Atlas Studio — Recent GitHub Commits", description);
     await ctx.reply({ embeds: [embed] });
